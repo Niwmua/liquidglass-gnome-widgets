@@ -35,7 +35,9 @@ them on in the settings' Clocks page.
 - **macOS Timer** (`timer`): drum pickers (scroll or drag them), rolling-digit countdown, and a preset list in the
   wide layout. A running timer keeps counting and rings while the screen is locked, and comes back after a log out.
 
-Tested on GNOME Shell 50 (Fedora 44, Wayland).
+Supports GNOME Shell 48 to 51. GNOME Shell 51 removed `Shell.GLSLEffect`, so the glass shaders use
+`Clutter.ShaderEffect` there and keep `Shell.GLSLEffect` on 48 to 50 (see `lib/glslEffect.js`).
+Originally tested on GNOME Shell 50 (Fedora 44, Wayland).
 
 ## Install
 
@@ -87,6 +89,7 @@ extension/
   extension.js              enables/disables widgets from settings
   prefs.js                  settings window
   lib/glass.js              LiquidGlass actor + shader
+  lib/glslEffect.js         shader effect base class for GNOME 48-50 and 51+
   lib/textGlass.js          text-shaped glass (Glass Text clock)
   lib/glyphField.js         glyph coverage -> edge normal + depth field
   lib/desktopWidget.js      base class: placement, drag, menu, style
