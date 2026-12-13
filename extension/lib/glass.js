@@ -192,23 +192,51 @@ cogl_color_out = lg_glass(cogl_sampler0, (cogl_tex_coord_in[0].xy - lg_frame.xy)
     cogl_color_in.a;
 `;
 
-const LiquidGlassEffect = GObject.registerClass(
-class LiquidGlassEffect extends Shell.GLSLEffect {
-    _init() {
-        super._init();
-        this._locations = {};
-        for (const name of UNIFORMS)
-            this._locations[name] = this.get_uniform_location(`lg_${name}`);
+// GNOME Shell 51 removed Shell.GLSLEffect and moved Cogl.Snippet shaders onto
+// Clutter.ShaderEffect (vfunc_get_static_snippet + set_uniform_float). Keep
+// the Shell.GLSLEffect path for GNOME 48-50, where Clutter.ShaderEffect does
+// not have the snippet API yet.
+export function createGlassEffect(gtypeName, prefix, uniforms, declarations, code) {
+    if (Shell.GLSLEffect) {
+        return GObject.registerClass({GTypeName: gtypeName},
+        class extends Shell.GLSLEffect {
+            _init() {
+                super._init();
+                this._locations = {};
+                for (const name of uniforms)
+                    this._locations[name] = this.get_uniform_location(`${prefix}_${name}`);
+            }
+
+            vfunc_build_pipeline() {
+                this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, declarations, code, true);
+            }
+
+            setUniform(name, values) {
+                this.set_uniform_float(this._locations[name], values.length, values);
+            }
+        });
     }
 
-    vfunc_build_pipeline() {
-        this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, DECLARATIONS, CODE, true);
-    }
+    return GObject.registerClass({GTypeName: gtypeName},
+    class extends Clutter.ShaderEffect {
+        vfunc_get_static_snippet() {
+            const snippet = Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, declarations, null);
+            snippet.set_replace(code);
+            return snippet;
+        }
 
-    setUniform(name, values) {
-        this.set_uniform_float(this._locations[name], values.length, values);
-    }
-});
+        setUniform(name, values) {
+            const uniform = `${prefix}_${name}`;
+            if (this.set_uniform_float.length === 2)
+                this.set_uniform_float(uniform, values);
+            else
+                this.set_uniform_float(uniform, values.length, values);
+        }
+    });
+}
+
+const LiquidGlassEffect = createGlassEffect(
+    'LiquidGlassWidgets_LiquidGlassEffect', 'lg', UNIFORMS, DECLARATIONS, CODE);
 
 export function monitorIndexAt(x, y) {
     const {monitors, primaryIndex} = Main.layoutManager;

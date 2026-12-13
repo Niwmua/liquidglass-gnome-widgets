@@ -35,7 +35,7 @@ them on in the settings' Clocks page.
 - **macOS Timer** (`timer`): drum pickers (scroll or drag them), rolling-digit countdown, and a preset list in the
   wide layout. A running timer keeps counting and rings while the screen is locked, and comes back after a log out.
 
-Tested on GNOME Shell 50 (Fedora 44, Wayland).
+Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
 ## Install
 
@@ -58,7 +58,7 @@ installing or updating. Settings changes apply live.
 | `PlasmoidItem` on the desktop containment | `St.Widget` in `Main.layoutManager._backgroundGroup` (above the wallpaper, below windows) |
 | Wallpaper via `Plasmoid.containment.wallpaperGraphicsObject` | Own `Background.BackgroundManager` per widget, offset to the widget's screen position |
 | Dual Kawase blur chain (`ShaderEffectSource`s) | `Shell.BlurEffect` on a padded box behind the glass |
-| `liquidglass.frag` (Qt RHI, `.qsb`) | Same math as a Cogl GLSL snippet in `lib/glass.js` (`Shell.GLSLEffect`) |
+| `liquidglass.frag` (Qt RHI, `.qsb`) | Same math as a Cogl GLSL snippet in `lib/glass.js` (`Shell.GLSLEffect` on GNOME 48–50, `Clutter.ShaderEffect` on GNOME 51+) |
 | `TextGlass.qml` (mask → blur → glyph SDF shaders) + `liquidglasstext.frag` | `lib/glyphField.js` builds the same field on the CPU once a minute; `lib/textGlass.js` keeps it beside the wallpaper in one offscreen texture for its shader |
 | `MacOSColors.qml` | `lib/colors.js` |
 | kcfg `main.xml` + config QML pages | GSettings schema + libadwaita `prefs.js` |
