@@ -3,12 +3,19 @@
 A GNOME Shell extension port of [liquidglass-kde-widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets)
 (macOS-style desktop widgets on a liquid-glass background). Licensed GPL-3.0, like the original.
 
-![All widgets in Glass style](screenshots/widgets-glass.jpg)
+![Clocks, calendar, music, weather and timer in Glass style](screenshots/widgets-glass.jpg)
 
-![All widgets in Solid style](screenshots/widgets-solid.jpg)
+![Clocks, calendar, music, weather and timer in Solid style](screenshots/widgets-solid.jpg)
 
-*Every widget on GNOME Shell 50, in Glass style (top) and Solid style (bottom). The music track and calendar
-events are sample data. The wallpaper is Fedora's "Montclair".*
+*Clocks, world clocks, calendar, music, weather and timer in Glass style (top) and Solid style (bottom). The music
+track and calendar events are sample data. The wallpaper is Fedora's "Montclair".*
+
+![Batteries, reminders, quick controls, photos, system monitor, notes, stocks and screen time in Glass style](screenshots/widgets-more-glass.jpg)
+
+![Batteries, reminders, quick controls, photos, system monitor, notes, stocks and screen time in Solid style](screenshots/widgets-more-solid.jpg)
+
+*Batteries, Reminders, Quick Controls, Photos, System Monitor, Quick Notes, Stocks & Crypto and Screen Time running on
+GNOME Shell 51.2 in Glass style (top) and Solid style (bottom), with sample telemetry/quotes where needed.*
 
 ## Widgets
 
