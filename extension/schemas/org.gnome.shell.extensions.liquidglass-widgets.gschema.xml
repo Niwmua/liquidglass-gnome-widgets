@@ -411,6 +411,35 @@
       <default>true</default>
     </key>
 
+    <!-- Quick Notes (off by default) -->
+    <key name="notes-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="notes-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="notes-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="notes-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="notes-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide, 2 = Large</summary>
+    </key>
+    <key name="notes-title" type="s">
+      <default>'Quick Notes'</default>
+    </key>
+    <key name="notes-content" type="s">
+      <default>''</default>
+      <summary>Scratchpad text shown when notes-file-path is empty</summary>
+    </key>
+    <key name="notes-file-path" type="s">
+      <default>''</default>
+      <summary>Optional local Markdown or text file watched live</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>

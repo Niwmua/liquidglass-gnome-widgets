@@ -241,10 +241,91 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         page.add(this._calendarGroup(settings));
         page.add(this._remindersGroup(settings));
         page.add(this._photosGroup(settings, window));
+        page.add(this._notesGroup(settings, window));
         page.add(this._weatherGroup(settings));
         page.add(this._timerGroup(settings));
         page.add(this._musicGroup(settings));
         return page;
+    }
+
+    _notesGroup(settings, window) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Quick Notes'),
+            description: _('Pinned note card with a macOS Notes header. Use the built-in scratchpad below, or link a local Markdown/text file to keep it in sync live.'),
+        });
+        group.add(switchRow(settings, 'notes-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'notes-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'notes-size', _('Size'), {lower: 150, upper: 450, step: 10}));
+
+        const titleRow = new Adw.EntryRow({title: _('Title')});
+        titleRow.text = settings.get_string('notes-title');
+        titleRow.connect('notify::text', () => {
+            if (settings.get_string('notes-title') !== titleRow.text)
+                settings.set_string('notes-title', titleRow.text);
+        });
+        settings.connect('changed::notes-title', () => {
+            if (titleRow.text !== settings.get_string('notes-title'))
+                titleRow.text = settings.get_string('notes-title');
+        });
+        group.add(titleRow);
+
+        const fileRow = new Adw.ActionRow({title: _('Linked Markdown / text file')});
+        const updateFile = () => {
+            fileRow.subtitle = settings.get_string('notes-file-path') || _('None (using built-in scratchpad)');
+        };
+        const clearFile = new Gtk.Button({
+            icon_name: 'edit-clear-symbolic',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+            tooltip_text: _('Use built-in scratchpad'),
+        });
+        clearFile.connect('clicked', () => settings.set_string('notes-file-path', ''));
+        const pickFile = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
+        pickFile.connect('clicked', () => {
+            const dialog = new Gtk.FileDialog({title: _('Choose note file')});
+            dialog.open(window, null, (d, res) => {
+                try {
+                    const file = d.open_finish(res);
+                    if (file?.get_path())
+                        settings.set_string('notes-file-path', file.get_path());
+                } catch {
+                    // User dismissed dialog.
+                }
+            });
+        });
+        fileRow.add_suffix(clearFile);
+        fileRow.add_suffix(pickFile);
+        settings.connect('changed::notes-file-path', updateFile);
+        updateFile();
+        group.add(fileRow);
+
+        const textView = new Gtk.TextView({
+            wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            top_margin: 8,
+            bottom_margin: 8,
+            left_margin: 10,
+            right_margin: 10,
+        });
+        const buffer = textView.get_buffer();
+        buffer.text = settings.get_string('notes-content');
+        buffer.connect('changed', () => {
+            if (settings.get_string('notes-content') !== buffer.text)
+                settings.set_string('notes-content', buffer.text);
+        });
+        settings.connect('changed::notes-content', () => {
+            if (buffer.text !== settings.get_string('notes-content'))
+                buffer.text = settings.get_string('notes-content');
+        });
+        const scrolled = new Gtk.ScrolledWindow({
+            min_content_height: 110,
+            has_frame: true,
+            child: textView,
+        });
+        const scratchRow = new Adw.PreferencesRow({activatable: false, child: scrolled});
+        group.add(scratchRow);
+        group.add(positionRow(settings, 'notes'));
+        return group;
     }
 
     _photosGroup(settings, window) {

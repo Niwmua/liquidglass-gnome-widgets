@@ -42,6 +42,9 @@ them on in the settings' Clocks page.
   right in settings, in Small, Wide and Large layouts.
 - **macOS Photos** (`photos`): rotating photo frame from any local folder (defaults to `~/Pictures`) with smooth
   crossfades, optional title/date caption, shuffle and manual next/previous controls, in Small, Wide and Large layouts.
+- **macOS Quick Notes** (`notes`): classic warm golden-amber header note card with wrapped headings and bullets,
+  backed either by the built-in scratchpad in settings or a live-monitored local Markdown/text file, in Small, Wide
+  and Large layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -125,6 +128,7 @@ extension/
   widgets/batteries.js      the batteries ring monitor (Small and Wide)
   widgets/reminders.js      the interactive reminders checklist (Small, Wide, Large)
   widgets/photos.js         the local folder photo frame with crossfade transitions
+  widgets/notes.js          the pinned Quick Notes card (scratchpad or live-watched file)
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the
