@@ -332,6 +332,194 @@
       <summary>Hide the widget 30 seconds after playback stops</summary>
     </key>
 
+    <!-- Batteries (off by default) -->
+    <key name="batteries-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="batteries-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="batteries-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="batteries-size" type="i">
+      <default>180</default>
+    </key>
+    <key name="batteries-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (2x2 rings), 1 = Wide (4 rings with names)</summary>
+    </key>
+
+    <!-- Reminders (off by default) -->
+    <key name="reminders-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="reminders-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="reminders-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="reminders-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="reminders-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small, 1 = Wide, 2 = Large</summary>
+    </key>
+    <key name="reminders-use-eds" type="b">
+      <default>true</default>
+      <summary>Sync tasks from Evolution Data Server (GNOME Tasks / online accounts)</summary>
+    </key>
+    <key name="reminders-show-completed" type="b">
+      <default>true</default>
+    </key>
+    <key name="reminders-local-items" type="s">
+      <default>'[]'</default>
+      <summary>JSON array of local reminders [{id, title, dueLabel, completed}]</summary>
+    </key>
+
+    <!-- Photos (off by default) -->
+    <key name="photos-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="photos-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="photos-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="photos-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="photos-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide (landscape), 2 = Large</summary>
+    </key>
+    <key name="photos-folder" type="s">
+      <default>''</default>
+      <summary>Folder of photos to show; empty uses the system Pictures directory</summary>
+    </key>
+    <key name="photos-interval-min" type="i">
+      <default>15</default>
+      <summary>Minutes between photo changes; 0 keeps the current photo until manually advanced</summary>
+    </key>
+    <key name="photos-shuffle" type="b">
+      <default>true</default>
+    </key>
+    <key name="photos-show-caption" type="b">
+      <default>true</default>
+    </key>
+
+    <!-- Quick Notes (off by default) -->
+    <key name="notes-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="notes-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="notes-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="notes-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="notes-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide, 2 = Large</summary>
+    </key>
+    <key name="notes-title" type="s">
+      <default>'Quick Notes'</default>
+    </key>
+    <key name="notes-content" type="s">
+      <default>''</default>
+      <summary>Scratchpad text shown when notes-file-path is empty</summary>
+    </key>
+    <key name="notes-file-path" type="s">
+      <default>''</default>
+      <summary>Optional local Markdown or text file watched live</summary>
+    </key>
+
+    <!-- System Monitor (off by default) -->
+    <key name="sysmon-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="sysmon-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="sysmon-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="sysmon-size" type="i">
+      <default>180</default>
+    </key>
+    <key name="sysmon-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (2x2 rings), 1 = Wide (4 rings with sparklines)</summary>
+    </key>
+    <key name="sysmon-interval-sec" type="i">
+      <default>2</default>
+      <summary>Seconds between telemetry samples</summary>
+    </key>
+
+    <!-- Quick Controls (off by default) -->
+    <key name="controls-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="controls-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="controls-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="controls-size" type="i">
+      <default>190</default>
+    </key>
+    <key name="controls-layout" type="i">
+      <default>0</default>
+      <summary>0 = Grid (2x2 tiles), 1 = Bar (4 tiles in a row)</summary>
+    </key>
+
+    <!-- Stocks & Crypto (off by default) -->
+    <key name="stocks-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="stocks-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="stocks-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="stocks-size" type="i">
+      <default>190</default>
+    </key>
+    <key name="stocks-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small, 1 = Wide (with sparklines), 2 = Large</summary>
+    </key>
+    <key name="stocks-symbols" type="as">
+      <default>['AAPL', 'BTC-USD', 'NVDA']</default>
+      <summary>Ticker symbols shown (stocks like AAPL, crypto like BTC or BTC-USD)</summary>
+    </key>
+
+    <!-- Screen Time (off by default) -->
+    <key name="screentime-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="screentime-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="screentime-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="screentime-size" type="i">
+      <default>180</default>
+    </key>
+    <key name="screentime-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>

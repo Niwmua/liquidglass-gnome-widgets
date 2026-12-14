@@ -7,7 +7,15 @@ import {AnalogClock} from './widgets/clockAnalog.js';
 import {DigitalClock} from './widgets/clockDigital.js';
 import {GlassTextClock} from './widgets/clockGlassText.js';
 import {CalendarWidget} from './widgets/calendar.js';
+import {BatteriesWidget} from './widgets/batteries.js';
 import {MusicWidget} from './widgets/music.js';
+import {NotesWidget} from './widgets/notes.js';
+import {PhotosWidget} from './widgets/photos.js';
+import {QuickControlsWidget} from './widgets/quickControls.js';
+import {RemindersWidget} from './widgets/reminders.js';
+import {ScreenTimeWidget} from './widgets/screenTime.js';
+import {StocksWidget} from './widgets/stocks.js';
+import {SystemMonitorWidget} from './widgets/systemMonitor.js';
 import {TimerWidget} from './widgets/timer.js';
 import {WeatherWidget} from './widgets/weather.js';
 import {CityAnalogClock, CityDigitalClock, CityMultiClock} from './widgets/worldClock.js';
@@ -27,6 +35,14 @@ const WIDGETS = [
     {key: 'weather-enabled', create: (ext, settings) => new WeatherWidget(ext, settings)},
     {key: 'timer-enabled', create: (ext, settings) => new TimerWidget(ext, settings)},
     {key: 'music-enabled', create: (ext, settings) => new MusicWidget(ext, settings)},
+    {key: 'batteries-enabled', create: (ext, settings) => new BatteriesWidget(ext, settings)},
+    {key: 'reminders-enabled', create: (ext, settings) => new RemindersWidget(ext, settings)},
+    {key: 'photos-enabled', create: (ext, settings) => new PhotosWidget(ext, settings)},
+    {key: 'notes-enabled', create: (ext, settings) => new NotesWidget(ext, settings)},
+    {key: 'sysmon-enabled', create: (ext, settings) => new SystemMonitorWidget(ext, settings)},
+    {key: 'controls-enabled', create: (ext, settings) => new QuickControlsWidget(ext, settings)},
+    {key: 'stocks-enabled', create: (ext, settings) => new StocksWidget(ext, settings)},
+    {key: 'screentime-enabled', create: (ext, settings) => new ScreenTimeWidget(ext, settings)},
 ];
 
 // The extension also runs on the lock screen ("session-modes" in

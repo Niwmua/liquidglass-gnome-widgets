@@ -7,6 +7,9 @@ import Soup from 'gi://Soup?version=3.0';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {knownCities, lookupCity} from './lib/worldTime.js';
+import {parseLocalReminders} from './lib/remindersData.js';
+import {defaultPhotosFolder} from './lib/photoLoader.js';
+import {displaySymbol, normalizeSymbol} from './lib/marketData.js';
 
 // Glass keys restored by "Reset" on the Appearance page.
 const GLASS_KEYS = [
@@ -225,26 +228,349 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         window.set_default_size(640, 720);
 
         window.add(this._clocksPage(settings));
-        window.add(this._widgetsPage(settings));
+        window.add(this._widgetsPage(settings, window));
+        window.add(this._systemPage(settings));
         window.add(this._appearancePage(settings));
     }
 
-    _widgetsPage(settings) {
+    _widgetsPage(settings, window) {
         const page = new Adw.PreferencesPage({
             title: _('Widgets'),
             icon_name: 'preferences-desktop-apps-symbolic',
+        });
+
+        page.add(this._calendarGroup(settings));
+        page.add(this._remindersGroup(settings));
+        page.add(this._photosGroup(settings, window));
+        page.add(this._notesGroup(settings, window));
+        page.add(this._weatherGroup(settings));
+        page.add(this._timerGroup(settings));
+        page.add(this._musicGroup(settings));
+        return page;
+    }
+
+    _notesGroup(settings, window) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Quick Notes'),
+            description: _('Pinned note card with a macOS Notes header. Use the built-in scratchpad below, or link a local Markdown/text file to keep it in sync live.'),
+        });
+        group.add(switchRow(settings, 'notes-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'notes-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'notes-size', _('Size'), {lower: 150, upper: 450, step: 10}));
+
+        const titleRow = new Adw.EntryRow({title: _('Title')});
+        titleRow.text = settings.get_string('notes-title');
+        titleRow.connect('notify::text', () => {
+            if (settings.get_string('notes-title') !== titleRow.text)
+                settings.set_string('notes-title', titleRow.text);
+        });
+        settings.connect('changed::notes-title', () => {
+            if (titleRow.text !== settings.get_string('notes-title'))
+                titleRow.text = settings.get_string('notes-title');
+        });
+        group.add(titleRow);
+
+        const fileRow = new Adw.ActionRow({title: _('Linked Markdown / text file')});
+        const updateFile = () => {
+            fileRow.subtitle = settings.get_string('notes-file-path') || _('None (using built-in scratchpad)');
+        };
+        const clearFile = new Gtk.Button({
+            icon_name: 'edit-clear-symbolic',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+            tooltip_text: _('Use built-in scratchpad'),
+        });
+        clearFile.connect('clicked', () => settings.set_string('notes-file-path', ''));
+        const pickFile = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
+        pickFile.connect('clicked', () => {
+            const dialog = new Gtk.FileDialog({title: _('Choose note file')});
+            dialog.open(window, null, (d, res) => {
+                try {
+                    const file = d.open_finish(res);
+                    if (file?.get_path())
+                        settings.set_string('notes-file-path', file.get_path());
+                } catch {
+                    // User dismissed dialog.
+                }
+            });
+        });
+        fileRow.add_suffix(clearFile);
+        fileRow.add_suffix(pickFile);
+        settings.connect('changed::notes-file-path', updateFile);
+        updateFile();
+        group.add(fileRow);
+
+        const textView = new Gtk.TextView({
+            wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            top_margin: 8,
+            bottom_margin: 8,
+            left_margin: 10,
+            right_margin: 10,
+        });
+        const buffer = textView.get_buffer();
+        buffer.text = settings.get_string('notes-content');
+        buffer.connect('changed', () => {
+            if (settings.get_string('notes-content') !== buffer.text)
+                settings.set_string('notes-content', buffer.text);
+        });
+        settings.connect('changed::notes-content', () => {
+            if (buffer.text !== settings.get_string('notes-content'))
+                buffer.text = settings.get_string('notes-content');
+        });
+        const scrolled = new Gtk.ScrolledWindow({
+            min_content_height: 110,
+            has_frame: true,
+            child: textView,
+        });
+        const scratchRow = new Adw.PreferencesRow({activatable: false, child: scrolled});
+        group.add(scratchRow);
+        group.add(positionRow(settings, 'notes'));
+        return group;
+    }
+
+    _photosGroup(settings, window) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Photos'),
+            description: _('Displays photos from a local folder in a Liquid Glass frame with smooth crossfade transitions.'),
+        });
+        group.add(switchRow(settings, 'photos-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'photos-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'photos-size', _('Size'), {lower: 140, upper: 450, step: 10}));
+        group.add(spinRow(settings, 'photos-interval-min', _('Change every (minutes, 0 = manual)'),
+            {lower: 0, upper: 1440, step: 5}));
+        group.add(switchRow(settings, 'photos-shuffle', _('Shuffle order')));
+        group.add(switchRow(settings, 'photos-show-caption', _('Show title and date caption')));
+
+        const folderRow = new Adw.ActionRow({title: _('Photo folder')});
+        const updateFolder = () => {
+            folderRow.subtitle = settings.get_string('photos-folder') || defaultPhotosFolder();
+        };
+        const choose = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
+        choose.connect('clicked', () => {
+            const dialog = new Gtk.FileDialog({title: _('Choose photo folder')});
+            dialog.select_folder(window, null, (d, res) => {
+                try {
+                    const folder = d.select_folder_finish(res);
+                    if (folder?.get_path())
+                        settings.set_string('photos-folder', folder.get_path());
+                } catch {
+                    // User dismissed dialog.
+                }
+            });
+        });
+        folderRow.add_suffix(choose);
+        settings.connect('changed::photos-folder', updateFolder);
+        updateFolder();
+        group.add(folderRow);
+        group.add(positionRow(settings, 'photos'));
+        return group;
+    }
+
+    _remindersGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Reminders'),
+            description: _('Interactive checklist synced with Evolution Data Server task lists (GNOME Tasks / CalDAV) and optional local items. Click any reminder on the desktop to toggle it.'),
+        });
+        group.add(switchRow(settings, 'reminders-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'reminders-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'reminders-size', _('Size'), {lower: 150, upper: 420, step: 10}));
+        group.add(switchRow(settings, 'reminders-use-eds', _('Sync with GNOME Tasks (EDS)')));
+        group.add(switchRow(settings, 'reminders-show-completed', _('Show completed items')));
+        group.add(positionRow(settings, 'reminders'));
+
+        const addEntry = new Adw.EntryRow({
+            title: _('Add a local reminder (optional: "Task | 6:00 PM")'),
+            show_apply_button: true,
+        });
+        let itemRows = [];
+        const saveItems = list => settings.set_string('reminders-local-items', JSON.stringify(list));
+
+        const syncRows = () => {
+            itemRows.forEach(r => group.remove(r));
+            if (addEntry.get_parent())
+                group.remove(addEntry);
+            const items = parseLocalReminders(settings.get_string('reminders-local-items'));
+            itemRows = items.map((item, idx) => {
+                const row = new Adw.ActionRow({
+                    title: item.title,
+                    subtitle: item.dueLabel || (item.completed ? _('Completed') : ''),
+                });
+                const remove = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    tooltip_text: _('Remove'),
+                });
+                remove.connect('clicked', () => {
+                    const next = parseLocalReminders(settings.get_string('reminders-local-items'));
+                    next.splice(idx, 1);
+                    saveItems(next);
+                });
+                row.add_suffix(remove);
+                return row;
+            });
+            itemRows.forEach(r => group.add(r));
+            group.add(addEntry);
+        };
+
+        addEntry.connect('apply', () => {
+            const raw = addEntry.text.trim();
+            if (!raw)
+                return;
+            const [title, dueLabel = ''] = raw.split('|').map(s => s.trim());
+            if (!title)
+                return;
+            const list = parseLocalReminders(settings.get_string('reminders-local-items'));
+            list.push({
+                id: GLib.uuid_string_random(),
+                title,
+                dueLabel,
+                completed: false,
+            });
+            saveItems(list);
+            addEntry.text = '';
+        });
+
+        settings.connect('changed::reminders-local-items', syncRows);
+        syncRows();
+        return group;
+    }
+
+    _systemPage(settings) {
+        const page = new Adw.PreferencesPage({
+            title: _('System'),
+            icon_name: 'preferences-system-symbolic',
         });
 
         const general = new Adw.PreferencesGroup({title: _('All Widgets')});
         general.add(switchRow(settings, 'lock-position', _('Lock position'),
             _('Stop widgets from moving when dragged.')));
 
-        page.add(this._calendarGroup(settings));
-        page.add(this._weatherGroup(settings));
-        page.add(this._timerGroup(settings));
-        page.add(this._musicGroup(settings));
+        page.add(this._batteriesGroup(settings));
+        page.add(this._sysmonGroup(settings));
+        page.add(this._controlsGroup(settings));
+        page.add(this._stocksGroup(settings));
+        page.add(this._screenTimeGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _screenTimeGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Screen Time'),
+            description: _('Weekly desktop usage bar chart read from GNOME’s native Wellbeing screen-time history.'),
+        });
+        group.add(switchRow(settings, 'screentime-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'screentime-layout', _('Layout'),
+            [_('Small'), _('Wide')]));
+        group.add(spinRow(settings, 'screentime-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(positionRow(settings, 'screentime'));
+        return group;
+    }
+
+    _stocksGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Stocks & Crypto'),
+            description: _('Live quotes, daily % change badges and sparklines with no API key required. Enter stock symbols (AAPL, NVDA) or crypto (BTC, ETH, SOL).'),
+        });
+        group.add(switchRow(settings, 'stocks-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'stocks-layout', _('Layout'),
+            [_('Small'), _('Wide (with sparklines)'), _('Large')]));
+        group.add(spinRow(settings, 'stocks-size', _('Size'), {lower: 150, upper: 420, step: 10}));
+        group.add(positionRow(settings, 'stocks'));
+
+        const addEntry = new Adw.EntryRow({
+            title: _('Add ticker symbol (e.g. AAPL, BTC, NVDA)'),
+            show_apply_button: true,
+        });
+        let rows = [];
+        const syncRows = () => {
+            rows.forEach(r => group.remove(r));
+            if (addEntry.get_parent())
+                group.remove(addEntry);
+            const list = settings.get_strv('stocks-symbols');
+            rows = list.map((sym, idx) => {
+                const row = new Adw.ActionRow({
+                    title: displaySymbol(sym),
+                    subtitle: sym !== displaySymbol(sym) ? sym : '',
+                });
+                const remove = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    tooltip_text: _('Remove'),
+                });
+                remove.connect('clicked', () => {
+                    const next = settings.get_strv('stocks-symbols');
+                    next.splice(idx, 1);
+                    settings.set_strv('stocks-symbols', next);
+                });
+                row.add_suffix(remove);
+                return row;
+            });
+            rows.forEach(r => group.add(r));
+            group.add(addEntry);
+        };
+
+        addEntry.connect('apply', () => {
+            const sym = normalizeSymbol(addEntry.text);
+            if (!sym)
+                return;
+            const list = settings.get_strv('stocks-symbols');
+            if (!list.includes(sym)) {
+                list.push(sym);
+                settings.set_strv('stocks-symbols', list);
+            }
+            addEntry.text = '';
+        });
+
+        settings.connect('changed::stocks-symbols', syncRows);
+        syncRows();
+        return group;
+    }
+
+    _controlsGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Quick Controls'),
+            description: _('Control Center-style one-click glass toggles for Dark Mode, Focus (Do Not Disturb), Night Light and Keep Awake.'),
+        });
+        group.add(switchRow(settings, 'controls-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'controls-layout', _('Layout'),
+            [_('Grid (2×2)'), _('Bar (4×1)')]));
+        group.add(spinRow(settings, 'controls-size', _('Size'), {lower: 140, upper: 360, step: 10}));
+        group.add(positionRow(settings, 'controls'));
+        return group;
+    }
+
+    _sysmonGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('System Monitor'),
+            description: _('Live CPU, memory, temperature and network rings with sparklines read directly from /proc and /sys.'),
+        });
+        group.add(switchRow(settings, 'sysmon-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'sysmon-layout', _('Layout'),
+            [_('Small (2×2 rings)'), _('Wide (rings + sparklines)')]));
+        group.add(spinRow(settings, 'sysmon-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(spinRow(settings, 'sysmon-interval-sec', _('Refresh interval (seconds)'),
+            {lower: 1, upper: 10, step: 1}));
+        group.add(positionRow(settings, 'sysmon'));
+        return group;
+    }
+
+    _batteriesGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Batteries'),
+            description: _('Live battery rings from UPower for your laptop and connected wireless peripherals (headphones, mouse, keyboard, controllers).'),
+        });
+        group.add(switchRow(settings, 'batteries-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'batteries-layout', _('Layout'),
+            [_('Small (2×2 rings)'), _('Wide (with names)')]));
+        group.add(spinRow(settings, 'batteries-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(positionRow(settings, 'batteries'));
+        return group;
     }
 
     _clocksPage(settings) {
