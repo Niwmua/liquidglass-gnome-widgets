@@ -173,6 +173,7 @@ class SystemMonitorWidget extends DesktopWidget {
     _drawRing(cr, text, cx, cy, r, thickness, m, fg, trackAlpha) {
         // Track.
         cr.save();
+        cr.newPath();
         setSource(cr, fg, trackAlpha);
         cr.setLineWidth(thickness);
         cr.arc(cx, cy, r, 0, 2 * Math.PI);
@@ -183,11 +184,13 @@ class SystemMonitorWidget extends DesktopWidget {
         const sweep = Math.max(0.06, Math.min(1, m.ratio)) * 2 * Math.PI;
         cr.setLineCap(Cairo.LineCap.ROUND);
 
+        cr.newPath();
         setSource(cr, m.color, 0.25);
         cr.setLineWidth(thickness * 1.7);
         cr.arc(cx, cy, r, start, start + sweep);
         cr.stroke();
 
+        cr.newPath();
         setSource(cr, m.color, 0.96);
         cr.setLineWidth(thickness);
         cr.arc(cx, cy, r, start, start + sweep);

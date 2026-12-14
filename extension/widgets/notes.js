@@ -247,15 +247,41 @@ class NotesWidget extends DesktopWidget {
         const base = Math.min(width, height);
         const headerH = Math.max(32, Math.round(base * 0.22));
         const padX = Math.round(base * 0.095);
-        const cornerR = Math.min(this._settings.get_int('corner-radius') * 0.34, base * 0.16);
 
-        // Clip entire card to rounded silhouette so the gold header follows the top edge.
+        // Clip entire card to the exact superellipse silhouette used by LiquidGlass
+        // so the golden header band hugs the glass corners cleanly.
+        const r = Math.min(this._settings.get_int('corner-radius'), width / 2, height / 2);
+        const n = Math.max(2, this._settings.get_int('roundness-x10') / 10);
+        const hw = width / 2;
+        const hh = height / 2;
+        const innerX = hw - r;
+        const innerY = hh - r;
+        const steps = 20;
+
         cr.save();
-        cr.newSubPath();
-        cr.arc(width - cornerR, cornerR, cornerR, -Math.PI / 2, 0);
-        cr.arc(width - cornerR, height - cornerR, cornerR, 0, Math.PI / 2);
-        cr.arc(cornerR, height - cornerR, cornerR, Math.PI / 2, Math.PI);
-        cr.arc(cornerR, cornerR, cornerR, Math.PI, 3 * Math.PI / 2);
+        cr.newPath();
+        const corners = [
+            {sx: 1, sy: -1, a0: -Math.PI / 2, a1: 0},
+            {sx: 1, sy: 1, a0: 0, a1: Math.PI / 2},
+            {sx: -1, sy: 1, a0: Math.PI / 2, a1: Math.PI},
+            {sx: -1, sy: -1, a0: Math.PI, a1: 1.5 * Math.PI},
+        ];
+        let firstPt = true;
+        for (const corner of corners) {
+            for (let i = 0; i <= steps; i++) {
+                const t = corner.a0 + (corner.a1 - corner.a0) * (i / steps);
+                const ca = Math.cos(t);
+                const sa = Math.sin(t);
+                const px = hw + corner.sx * innerX + Math.sign(ca) * Math.pow(Math.abs(ca), 2 / n) * r;
+                const py = hh + corner.sy * innerY + Math.sign(sa) * Math.pow(Math.abs(sa), 2 / n) * r;
+                if (firstPt) {
+                    cr.moveTo(px, py);
+                    firstPt = false;
+                } else {
+                    cr.lineTo(px, py);
+                }
+            }
+        }
         cr.closePath();
         cr.clip();
 

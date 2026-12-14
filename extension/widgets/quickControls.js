@@ -353,6 +353,7 @@ class QuickControlsWidget extends DesktopWidget {
             const iconCx = x + badgeR + Math.round(tileH * 0.18);
             const iconCy = y + tileH / 2;
 
+            cr.newPath();
             cr.arc(iconCx, iconCy, badgeR, 0, 2 * Math.PI);
             if (tile.active)
                 setSource(cr, tile.tint, 0.90);

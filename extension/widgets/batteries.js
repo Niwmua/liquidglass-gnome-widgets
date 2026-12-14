@@ -50,6 +50,7 @@ function roundedRect(cr, x, y, w, h, r) {
 // Crisp minimal device silhouette drawn centered at (cx, cy) inside a radius `r`.
 function drawDeviceGlyph(cr, kind, cx, cy, r, fg) {
     cr.save();
+    cr.newPath();
     setSource(cr, fg, 0.92);
     const lw = Math.max(1.2, r * 0.13);
     cr.setLineWidth(lw);
@@ -252,6 +253,7 @@ class BatteriesWidget extends DesktopWidget {
 
         // Track ring.
         cr.save();
+        cr.newPath();
         setSource(cr, fg, trackAlpha);
         cr.setLineWidth(thickness);
         cr.arc(cx, cy, radius, 0, 2 * Math.PI);
@@ -261,6 +263,7 @@ class BatteriesWidget extends DesktopWidget {
             const sweep = (Math.max(1, pct) / 100) * 2 * Math.PI;
             // Leave a tiny gap at the top when charging so the bolt reads cleanly.
             const gap = device.charging ? 0.22 : 0;
+            cr.newPath();
             setSource(cr, ringColor(pct), 0.96);
             cr.setLineCap(Cairo.LineCap.ROUND);
             cr.setLineWidth(thickness);

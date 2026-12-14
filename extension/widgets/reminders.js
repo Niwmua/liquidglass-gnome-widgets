@@ -248,8 +248,8 @@ class RemindersWidget extends DesktopWidget {
             return;
         }
 
-        const rowH = Math.max(26, Math.round(base * 0.17));
-        const rowGap = Math.max(5, Math.round(base * 0.035));
+        const rowH = Math.max(24, Math.round(base * 0.145));
+        const rowGap = Math.max(4, Math.round(base * 0.028));
         const step = rowH + rowGap;
         const totalH = items.length * step - rowGap;
         this._maxScroll = Math.max(0, totalH - listHeight);
@@ -288,6 +288,7 @@ class RemindersWidget extends DesktopWidget {
                 ? rgba(item.color.slice(0, 7)) : ACCENT_BLUE;
 
             if (item.completed) {
+                cr.newPath();
                 setSource(cr, ringAccent, 0.95);
                 cr.arc(cx, cy, checkR, 0, 2 * Math.PI);
                 cr.fill();
@@ -304,6 +305,7 @@ class RemindersWidget extends DesktopWidget {
                 cr.restore();
             } else {
                 cr.save();
+                cr.newPath();
                 setSource(cr, fg, 0.65);
                 cr.setLineWidth(Math.max(1.3, checkR * 0.20));
                 cr.arc(cx, cy, checkR - 0.8, 0, 2 * Math.PI);

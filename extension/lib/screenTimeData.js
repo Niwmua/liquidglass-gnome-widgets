@@ -89,32 +89,27 @@ export function computeWeeklySummary(rawJson, now = new Date()) {
         // Unreadable or empty history file -> zeros.
     }
 
-    // Build 7-day window starting on Monday of the current week (M T W T F S S),
-    // matching the macOS Screen Time weekly chart.
+    // Rolling 7-day window ending today so the chart stays populated every
+    // day of the week (including Monday mornings).
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const dowFromMon = (today.getDay() + 6) % 7; // Mon = 0 .. Sun = 6
-    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dowFromMon);
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
     const days = [];
-    for (let i = 0; i < 7; i++) {
-        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-        const isFuture = i > dowFromMon;
-        const seconds = isFuture ? 0 : Math.round(totals.get(dayKey(d)) ?? 0);
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
         days.push({
-            label: letters[i],
-            seconds,
-            isToday: i === dowFromMon,
-            isFuture,
+            label: letters[d.getDay()],
+            seconds: Math.round(totals.get(dayKey(d)) ?? 0),
+            isToday: i === 0,
+            isFuture: false,
         });
     }
 
-    const elapsedDays = days.filter(d => !d.isFuture);
-    const activeDays = elapsedDays.filter(d => d.seconds > 0);
+    const activeDays = days.filter(d => d.seconds > 0);
     const avgSeconds = activeDays.length > 0
         ? Math.round(activeDays.reduce((s, d) => s + d.seconds, 0) / activeDays.length)
         : 0;
-    const todaySeconds = days[dowFromMon]?.seconds ?? 0;
+    const todaySeconds = days[days.length - 1]?.seconds ?? 0;
 
     let deltaPct = null;
     if (avgSeconds >= 60)
