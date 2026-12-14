@@ -45,6 +45,8 @@ them on in the settings' Clocks page.
 - **macOS Quick Notes** (`notes`): classic warm golden-amber header note card with wrapped headings and bullets,
   backed either by the built-in scratchpad in settings or a live-monitored local Markdown/text file, in Small, Wide
   and Large layouts.
+- **System Monitor** (`sysmon`): Apple-style glowing rings and mini sparklines for CPU, RAM, temperature and network
+  throughput read directly from `/proc` and `/sys`, in Small (2×2 rings) and Wide (4 rings + sparklines) layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -115,6 +117,7 @@ extension/
   lib/remindersData.js      local reminders store + Evolution Data Server task runner
   helpers/eds-tasks.js      reads and toggles VTODO tasks in Evolution Data Server (separate process)
   lib/photoLoader.js        async local folder image scanner and scaler for Photos
+  lib/systemStats.js        /proc and /sys CPU, RAM, temperature and network sampler
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -129,6 +132,7 @@ extension/
   widgets/reminders.js      the interactive reminders checklist (Small, Wide, Large)
   widgets/photos.js         the local folder photo frame with crossfade transitions
   widgets/notes.js          the pinned Quick Notes card (scratchpad or live-watched file)
+  widgets/systemMonitor.js  the CPU, RAM, temperature and network rings + sparklines widget
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the

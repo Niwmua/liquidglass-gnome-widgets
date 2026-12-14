@@ -440,6 +440,28 @@
       <summary>Optional local Markdown or text file watched live</summary>
     </key>
 
+    <!-- System Monitor (off by default) -->
+    <key name="sysmon-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="sysmon-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="sysmon-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="sysmon-size" type="i">
+      <default>180</default>
+    </key>
+    <key name="sysmon-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (2x2 rings), 1 = Wide (4 rings with sparklines)</summary>
+    </key>
+    <key name="sysmon-interval-sec" type="i">
+      <default>2</default>
+      <summary>Seconds between telemetry samples</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>

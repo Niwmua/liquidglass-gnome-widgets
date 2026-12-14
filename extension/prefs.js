@@ -449,8 +449,24 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
             _('Stop widgets from moving when dragged.')));
 
         page.add(this._batteriesGroup(settings));
+        page.add(this._sysmonGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _sysmonGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('System Monitor'),
+            description: _('Live CPU, memory, temperature and network rings with sparklines read directly from /proc and /sys.'),
+        });
+        group.add(switchRow(settings, 'sysmon-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'sysmon-layout', _('Layout'),
+            [_('Small (2×2 rings)'), _('Wide (rings + sparklines)')]));
+        group.add(spinRow(settings, 'sysmon-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(spinRow(settings, 'sysmon-interval-sec', _('Refresh interval (seconds)'),
+            {lower: 1, upper: 10, step: 1}));
+        group.add(positionRow(settings, 'sysmon'));
+        return group;
     }
 
     _batteriesGroup(settings) {
