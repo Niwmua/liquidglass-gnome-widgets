@@ -7,6 +7,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {knownCities, lookupCity} from './lib/worldTime.js';
+import {parseLocalReminders} from './lib/remindersData.js';
 
 // Glass keys restored by "Reset" on the Appearance page.
 const GLASS_KEYS = [
@@ -237,10 +238,82 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         });
 
         page.add(this._calendarGroup(settings));
+        page.add(this._remindersGroup(settings));
         page.add(this._weatherGroup(settings));
         page.add(this._timerGroup(settings));
         page.add(this._musicGroup(settings));
         return page;
+    }
+
+    _remindersGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Reminders'),
+            description: _('Interactive checklist synced with Evolution Data Server task lists (GNOME Tasks / CalDAV) and optional local items. Click any reminder on the desktop to toggle it.'),
+        });
+        group.add(switchRow(settings, 'reminders-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'reminders-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'reminders-size', _('Size'), {lower: 150, upper: 420, step: 10}));
+        group.add(switchRow(settings, 'reminders-use-eds', _('Sync with GNOME Tasks (EDS)')));
+        group.add(switchRow(settings, 'reminders-show-completed', _('Show completed items')));
+        group.add(positionRow(settings, 'reminders'));
+
+        const addEntry = new Adw.EntryRow({
+            title: _('Add a local reminder (optional: "Task | 6:00 PM")'),
+            show_apply_button: true,
+        });
+        let itemRows = [];
+        const saveItems = list => settings.set_string('reminders-local-items', JSON.stringify(list));
+
+        const syncRows = () => {
+            itemRows.forEach(r => group.remove(r));
+            if (addEntry.get_parent())
+                group.remove(addEntry);
+            const items = parseLocalReminders(settings.get_string('reminders-local-items'));
+            itemRows = items.map((item, idx) => {
+                const row = new Adw.ActionRow({
+                    title: item.title,
+                    subtitle: item.dueLabel || (item.completed ? _('Completed') : ''),
+                });
+                const remove = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    tooltip_text: _('Remove'),
+                });
+                remove.connect('clicked', () => {
+                    const next = parseLocalReminders(settings.get_string('reminders-local-items'));
+                    next.splice(idx, 1);
+                    saveItems(next);
+                });
+                row.add_suffix(remove);
+                return row;
+            });
+            itemRows.forEach(r => group.add(r));
+            group.add(addEntry);
+        };
+
+        addEntry.connect('apply', () => {
+            const raw = addEntry.text.trim();
+            if (!raw)
+                return;
+            const [title, dueLabel = ''] = raw.split('|').map(s => s.trim());
+            if (!title)
+                return;
+            const list = parseLocalReminders(settings.get_string('reminders-local-items'));
+            list.push({
+                id: GLib.uuid_string_random(),
+                title,
+                dueLabel,
+                completed: false,
+            });
+            saveItems(list);
+            addEntry.text = '';
+        });
+
+        settings.connect('changed::reminders-local-items', syncRows);
+        syncRows();
+        return group;
     }
 
     _systemPage(settings) {

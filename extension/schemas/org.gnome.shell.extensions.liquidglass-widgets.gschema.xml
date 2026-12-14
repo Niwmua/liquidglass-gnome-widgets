@@ -350,6 +350,35 @@
       <summary>0 = Small (2x2 rings), 1 = Wide (4 rings with names)</summary>
     </key>
 
+    <!-- Reminders (off by default) -->
+    <key name="reminders-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="reminders-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="reminders-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="reminders-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="reminders-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small, 1 = Wide, 2 = Large</summary>
+    </key>
+    <key name="reminders-use-eds" type="b">
+      <default>true</default>
+      <summary>Sync tasks from Evolution Data Server (GNOME Tasks / online accounts)</summary>
+    </key>
+    <key name="reminders-show-completed" type="b">
+      <default>true</default>
+    </key>
+    <key name="reminders-local-items" type="s">
+      <default>'[]'</default>
+      <summary>JSON array of local reminders [{id, title, dueLabel, completed}]</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>

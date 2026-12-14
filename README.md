@@ -37,6 +37,9 @@ them on in the settings' Clocks page.
 - **macOS Batteries** (`batteries`): live circular battery rings from UPower for your laptop and connected wireless
   peripherals (headphones, mouse, keyboard, controllers), in Small (2×2 rings) and Wide (4 rings with names and
   percentages) layouts, with charging indicators and green/amber/red levels.
+- **macOS Reminders** (`reminders`): interactive desktop checklist with circular checkboxes and open-task count,
+  syncing `VTODO` tasks from Evolution Data Server (GNOME Tasks / CalDAV) alongside optional local reminders managed
+  right in settings, in Small, Wide and Large layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -104,6 +107,8 @@ extension/
   lib/lyrics.js             LRCLIB client and LRC parser
   lib/calendarEvents.js     runs the events helper and keeps the latest events
   helpers/calendar-events.js  reads events from Evolution Data Server (separate process)
+  lib/remindersData.js      local reminders store + Evolution Data Server task runner
+  helpers/eds-tasks.js      reads and toggles VTODO tasks in Evolution Data Server (separate process)
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -115,6 +120,7 @@ extension/
   widgets/timer.js          the timer (pickers, countdown, buttons, presets)
   widgets/music.js          the music player (layouts, seek bar, lyrics view)
   widgets/batteries.js      the batteries ring monitor (Small and Wide)
+  widgets/reminders.js      the interactive reminders checklist (Small, Wide, Large)
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the
