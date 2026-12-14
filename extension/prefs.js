@@ -9,6 +9,7 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 import {knownCities, lookupCity} from './lib/worldTime.js';
 import {parseLocalReminders} from './lib/remindersData.js';
 import {defaultPhotosFolder} from './lib/photoLoader.js';
+import {displaySymbol, normalizeSymbol} from './lib/marketData.js';
 
 // Glass keys restored by "Reset" on the Appearance page.
 const GLASS_KEYS = [
@@ -451,8 +452,70 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         page.add(this._batteriesGroup(settings));
         page.add(this._sysmonGroup(settings));
         page.add(this._controlsGroup(settings));
+        page.add(this._stocksGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _stocksGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Stocks & Crypto'),
+            description: _('Live quotes, daily % change badges and sparklines with no API key required. Enter stock symbols (AAPL, NVDA) or crypto (BTC, ETH, SOL).'),
+        });
+        group.add(switchRow(settings, 'stocks-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'stocks-layout', _('Layout'),
+            [_('Small'), _('Wide (with sparklines)'), _('Large')]));
+        group.add(spinRow(settings, 'stocks-size', _('Size'), {lower: 150, upper: 420, step: 10}));
+        group.add(positionRow(settings, 'stocks'));
+
+        const addEntry = new Adw.EntryRow({
+            title: _('Add ticker symbol (e.g. AAPL, BTC, NVDA)'),
+            show_apply_button: true,
+        });
+        let rows = [];
+        const syncRows = () => {
+            rows.forEach(r => group.remove(r));
+            if (addEntry.get_parent())
+                group.remove(addEntry);
+            const list = settings.get_strv('stocks-symbols');
+            rows = list.map((sym, idx) => {
+                const row = new Adw.ActionRow({
+                    title: displaySymbol(sym),
+                    subtitle: sym !== displaySymbol(sym) ? sym : '',
+                });
+                const remove = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    css_classes: ['flat'],
+                    tooltip_text: _('Remove'),
+                });
+                remove.connect('clicked', () => {
+                    const next = settings.get_strv('stocks-symbols');
+                    next.splice(idx, 1);
+                    settings.set_strv('stocks-symbols', next);
+                });
+                row.add_suffix(remove);
+                return row;
+            });
+            rows.forEach(r => group.add(r));
+            group.add(addEntry);
+        };
+
+        addEntry.connect('apply', () => {
+            const sym = normalizeSymbol(addEntry.text);
+            if (!sym)
+                return;
+            const list = settings.get_strv('stocks-symbols');
+            if (!list.includes(sym)) {
+                list.push(sym);
+                settings.set_strv('stocks-symbols', list);
+            }
+            addEntry.text = '';
+        });
+
+        settings.connect('changed::stocks-symbols', syncRows);
+        syncRows();
+        return group;
     }
 
     _controlsGroup(settings) {

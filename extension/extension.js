@@ -13,6 +13,7 @@ import {NotesWidget} from './widgets/notes.js';
 import {PhotosWidget} from './widgets/photos.js';
 import {QuickControlsWidget} from './widgets/quickControls.js';
 import {RemindersWidget} from './widgets/reminders.js';
+import {StocksWidget} from './widgets/stocks.js';
 import {SystemMonitorWidget} from './widgets/systemMonitor.js';
 import {TimerWidget} from './widgets/timer.js';
 import {WeatherWidget} from './widgets/weather.js';
@@ -39,6 +40,7 @@ const WIDGETS = [
     {key: 'notes-enabled', create: (ext, settings) => new NotesWidget(ext, settings)},
     {key: 'sysmon-enabled', create: (ext, settings) => new SystemMonitorWidget(ext, settings)},
     {key: 'controls-enabled', create: (ext, settings) => new QuickControlsWidget(ext, settings)},
+    {key: 'stocks-enabled', create: (ext, settings) => new StocksWidget(ext, settings)},
 ];
 
 // The extension also runs on the lock screen ("session-modes" in

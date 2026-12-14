@@ -49,6 +49,8 @@ them on in the settings' Clocks page.
   throughput read directly from `/proc` and `/sys`, in Small (2×2 rings) and Wide (4 rings + sparklines) layouts.
 - **Quick Controls** (`controls`): Control Center-style frosted glass toggle tiles for Dark Mode, Focus (Do Not
   Disturb), Night Light and Keep Awake (`org.gnome.SessionManager` inhibitor), in Grid (2×2) and Bar (4×1) layouts.
+- **Stocks & Crypto** (`stocks`): live stock and crypto quotes with sparklines and green/red percentage change badges
+  (no API key required; supports tickers like `AAPL`, `NVDA`, `BTC`, `ETH`), in Small, Wide and Large layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -121,6 +123,7 @@ extension/
   lib/photoLoader.js        async local folder image scanner and scaler for Photos
   lib/systemStats.js        /proc and /sys CPU, RAM, temperature and network sampler
   lib/inhibit.js            org.gnome.SessionManager idle/suspend inhibitor for Keep Awake
+  lib/marketData.js         no-key stocks and crypto quote + sparkline client (libsoup 3)
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -137,6 +140,7 @@ extension/
   widgets/notes.js          the pinned Quick Notes card (scratchpad or live-watched file)
   widgets/systemMonitor.js  the CPU, RAM, temperature and network rings + sparklines widget
   widgets/quickControls.js  Control Center-style Dark Mode, Focus, Night Light and Keep Awake toggles
+  widgets/stocks.js         stocks and crypto ticker rows with sparklines and % change badges
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the
