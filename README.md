@@ -51,6 +51,8 @@ them on in the settings' Clocks page.
   Disturb), Night Light and Keep Awake (`org.gnome.SessionManager` inhibitor), in Grid (2×2) and Bar (4×1) layouts.
 - **Stocks & Crypto** (`stocks`): live stock and crypto quotes with sparklines and green/red percentage change badges
   (no API key required; supports tickers like `AAPL`, `NVDA`, `BTC`, `ETH`), in Small, Wide and Large layouts.
+- **Screen Time** (`screentime`): weekly usage bar chart and daily total read from GNOME’s native Wellbeing
+  (`session-active-history.json`), with a dashed weekly average line and today highlight, in Small and Wide layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -124,6 +126,7 @@ extension/
   lib/systemStats.js        /proc and /sys CPU, RAM, temperature and network sampler
   lib/inhibit.js            org.gnome.SessionManager idle/suspend inhibitor for Keep Awake
   lib/marketData.js         no-key stocks and crypto quote + sparkline client (libsoup 3)
+  lib/screenTimeData.js     GNOME Wellbeing session-active-history.json reader and weekly aggregator
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -141,6 +144,7 @@ extension/
   widgets/systemMonitor.js  the CPU, RAM, temperature and network rings + sparklines widget
   widgets/quickControls.js  Control Center-style Dark Mode, Focus, Night Light and Keep Awake toggles
   widgets/stocks.js         stocks and crypto ticker rows with sparklines and % change badges
+  widgets/screenTime.js     weekly Screen Time bar chart from GNOME Wellbeing history
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the

@@ -453,8 +453,22 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         page.add(this._sysmonGroup(settings));
         page.add(this._controlsGroup(settings));
         page.add(this._stocksGroup(settings));
+        page.add(this._screenTimeGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _screenTimeGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Screen Time'),
+            description: _('Weekly desktop usage bar chart read from GNOME’s native Wellbeing screen-time history.'),
+        });
+        group.add(switchRow(settings, 'screentime-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'screentime-layout', _('Layout'),
+            [_('Small'), _('Wide')]));
+        group.add(spinRow(settings, 'screentime-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(positionRow(settings, 'screentime'));
+        return group;
     }
 
     _stocksGroup(settings) {

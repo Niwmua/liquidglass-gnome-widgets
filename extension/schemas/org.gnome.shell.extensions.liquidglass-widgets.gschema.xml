@@ -502,6 +502,24 @@
       <summary>Ticker symbols shown (stocks like AAPL, crypto like BTC or BTC-USD)</summary>
     </key>
 
+    <!-- Screen Time (off by default) -->
+    <key name="screentime-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="screentime-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="screentime-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="screentime-size" type="i">
+      <default>180</default>
+    </key>
+    <key name="screentime-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>
