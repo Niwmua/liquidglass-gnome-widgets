@@ -2,6 +2,11 @@
 
 All notable changes to Liquid Glass Widgets for GNOME are documented in this file.
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+- **Screen Time** (`screentime`): match GNOME Shell `TimeLimitsManager`'s `UserState` enum (`1 = ACTIVE`, `0 = INACTIVE`) so recorded activity from `session-active-history.json` is counted accurately.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
