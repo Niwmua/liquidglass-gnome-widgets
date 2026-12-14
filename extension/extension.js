@@ -9,6 +9,7 @@ import {GlassTextClock} from './widgets/clockGlassText.js';
 import {CalendarWidget} from './widgets/calendar.js';
 import {BatteriesWidget} from './widgets/batteries.js';
 import {MusicWidget} from './widgets/music.js';
+import {PhotosWidget} from './widgets/photos.js';
 import {RemindersWidget} from './widgets/reminders.js';
 import {TimerWidget} from './widgets/timer.js';
 import {WeatherWidget} from './widgets/weather.js';
@@ -31,6 +32,7 @@ const WIDGETS = [
     {key: 'music-enabled', create: (ext, settings) => new MusicWidget(ext, settings)},
     {key: 'batteries-enabled', create: (ext, settings) => new BatteriesWidget(ext, settings)},
     {key: 'reminders-enabled', create: (ext, settings) => new RemindersWidget(ext, settings)},
+    {key: 'photos-enabled', create: (ext, settings) => new PhotosWidget(ext, settings)},
 ];
 
 // The extension also runs on the lock screen ("session-modes" in

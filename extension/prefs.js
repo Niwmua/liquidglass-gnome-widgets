@@ -8,6 +8,7 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 
 import {knownCities, lookupCity} from './lib/worldTime.js';
 import {parseLocalReminders} from './lib/remindersData.js';
+import {defaultPhotosFolder} from './lib/photoLoader.js';
 
 // Glass keys restored by "Reset" on the Appearance page.
 const GLASS_KEYS = [
@@ -226,12 +227,12 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
         window.set_default_size(640, 720);
 
         window.add(this._clocksPage(settings));
-        window.add(this._widgetsPage(settings));
+        window.add(this._widgetsPage(settings, window));
         window.add(this._systemPage(settings));
         window.add(this._appearancePage(settings));
     }
 
-    _widgetsPage(settings) {
+    _widgetsPage(settings, window) {
         const page = new Adw.PreferencesPage({
             title: _('Widgets'),
             icon_name: 'preferences-desktop-apps-symbolic',
@@ -239,10 +240,50 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
 
         page.add(this._calendarGroup(settings));
         page.add(this._remindersGroup(settings));
+        page.add(this._photosGroup(settings, window));
         page.add(this._weatherGroup(settings));
         page.add(this._timerGroup(settings));
         page.add(this._musicGroup(settings));
         return page;
+    }
+
+    _photosGroup(settings, window) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Photos'),
+            description: _('Displays photos from a local folder in a Liquid Glass frame with smooth crossfade transitions.'),
+        });
+        group.add(switchRow(settings, 'photos-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'photos-layout', _('Layout'),
+            [_('Small'), _('Wide'), _('Large')]));
+        group.add(spinRow(settings, 'photos-size', _('Size'), {lower: 140, upper: 450, step: 10}));
+        group.add(spinRow(settings, 'photos-interval-min', _('Change every (minutes, 0 = manual)'),
+            {lower: 0, upper: 1440, step: 5}));
+        group.add(switchRow(settings, 'photos-shuffle', _('Shuffle order')));
+        group.add(switchRow(settings, 'photos-show-caption', _('Show title and date caption')));
+
+        const folderRow = new Adw.ActionRow({title: _('Photo folder')});
+        const updateFolder = () => {
+            folderRow.subtitle = settings.get_string('photos-folder') || defaultPhotosFolder();
+        };
+        const choose = new Gtk.Button({label: _('Choose…'), valign: Gtk.Align.CENTER});
+        choose.connect('clicked', () => {
+            const dialog = new Gtk.FileDialog({title: _('Choose photo folder')});
+            dialog.select_folder(window, null, (d, res) => {
+                try {
+                    const folder = d.select_folder_finish(res);
+                    if (folder?.get_path())
+                        settings.set_string('photos-folder', folder.get_path());
+                } catch {
+                    // User dismissed dialog.
+                }
+            });
+        });
+        folderRow.add_suffix(choose);
+        settings.connect('changed::photos-folder', updateFolder);
+        updateFolder();
+        group.add(folderRow);
+        group.add(positionRow(settings, 'photos'));
+        return group;
     }
 
     _remindersGroup(settings) {

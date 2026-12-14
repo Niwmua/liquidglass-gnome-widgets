@@ -40,6 +40,8 @@ them on in the settings' Clocks page.
 - **macOS Reminders** (`reminders`): interactive desktop checklist with circular checkboxes and open-task count,
   syncing `VTODO` tasks from Evolution Data Server (GNOME Tasks / CalDAV) alongside optional local reminders managed
   right in settings, in Small, Wide and Large layouts.
+- **macOS Photos** (`photos`): rotating photo frame from any local folder (defaults to `~/Pictures`) with smooth
+  crossfades, optional title/date caption, shuffle and manual next/previous controls, in Small, Wide and Large layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -109,6 +111,7 @@ extension/
   helpers/calendar-events.js  reads events from Evolution Data Server (separate process)
   lib/remindersData.js      local reminders store + Evolution Data Server task runner
   helpers/eds-tasks.js      reads and toggles VTODO tasks in Evolution Data Server (separate process)
+  lib/photoLoader.js        async local folder image scanner and scaler for Photos
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -121,6 +124,7 @@ extension/
   widgets/music.js          the music player (layouts, seek bar, lyrics view)
   widgets/batteries.js      the batteries ring monitor (Small and Wide)
   widgets/reminders.js      the interactive reminders checklist (Small, Wide, Large)
+  widgets/photos.js         the local folder photo frame with crossfade transitions
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the

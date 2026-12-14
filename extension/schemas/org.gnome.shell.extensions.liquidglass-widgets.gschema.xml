@@ -379,6 +379,38 @@
       <summary>JSON array of local reminders [{id, title, dueLabel, completed}]</summary>
     </key>
 
+    <!-- Photos (off by default) -->
+    <key name="photos-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="photos-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="photos-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="photos-size" type="i">
+      <default>200</default>
+    </key>
+    <key name="photos-layout" type="i">
+      <default>1</default>
+      <summary>0 = Small (square), 1 = Wide (landscape), 2 = Large</summary>
+    </key>
+    <key name="photos-folder" type="s">
+      <default>''</default>
+      <summary>Folder of photos to show; empty uses the system Pictures directory</summary>
+    </key>
+    <key name="photos-interval-min" type="i">
+      <default>15</default>
+      <summary>Minutes between photo changes; 0 keeps the current photo until manually advanced</summary>
+    </key>
+    <key name="photos-shuffle" type="b">
+      <default>true</default>
+    </key>
+    <key name="photos-show-caption" type="b">
+      <default>true</default>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>
