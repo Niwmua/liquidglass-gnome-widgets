@@ -7,5 +7,5 @@
   "settings-schema": "org.gnome.shell.extensions.liquidglass-widgets",
   "gettext-domain": "liquidglass-widgets",
   "url": "https://github.com/jaxparrow07/liquidglass-kde-widgets",
-  "version-name": "0.1"
+  "version-name": "0.2.0"
 }
