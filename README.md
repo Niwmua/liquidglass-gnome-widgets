@@ -34,6 +34,9 @@ them on in the settings' Clocks page.
   view is open.
 - **macOS Timer** (`timer`): drum pickers (scroll or drag them), rolling-digit countdown, and a preset list in the
   wide layout. A running timer keeps counting and rings while the screen is locked, and comes back after a log out.
+- **macOS Batteries** (`batteries`): live circular battery rings from UPower for your laptop and connected wireless
+  peripherals (headphones, mouse, keyboard, controllers), in Small (2×2 rings) and Wide (4 rings with names and
+  percentages) layouts, with charging indicators and green/amber/red levels.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -102,6 +105,7 @@ extension/
   lib/calendarEvents.js     runs the events helper and keeps the latest events
   helpers/calendar-events.js  reads events from Evolution Data Server (separate process)
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
+  lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
   widgets/clockDigital.js   the digital clock
   widgets/clockGlassText.js the Glass Text clock
@@ -110,6 +114,7 @@ extension/
   widgets/weather.js        the weather card
   widgets/timer.js          the timer (pickers, countdown, buttons, presets)
   widgets/music.js          the music player (layouts, seek bar, lyrics view)
+  widgets/batteries.js      the batteries ring monitor (Small and Wide)
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the

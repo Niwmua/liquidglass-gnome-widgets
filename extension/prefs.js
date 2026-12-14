@@ -226,6 +226,7 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
 
         window.add(this._clocksPage(settings));
         window.add(this._widgetsPage(settings));
+        window.add(this._systemPage(settings));
         window.add(this._appearancePage(settings));
     }
 
@@ -235,16 +236,39 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
             icon_name: 'preferences-desktop-apps-symbolic',
         });
 
-        const general = new Adw.PreferencesGroup({title: _('All Widgets')});
-        general.add(switchRow(settings, 'lock-position', _('Lock position'),
-            _('Stop widgets from moving when dragged.')));
-
         page.add(this._calendarGroup(settings));
         page.add(this._weatherGroup(settings));
         page.add(this._timerGroup(settings));
         page.add(this._musicGroup(settings));
+        return page;
+    }
+
+    _systemPage(settings) {
+        const page = new Adw.PreferencesPage({
+            title: _('System'),
+            icon_name: 'preferences-system-symbolic',
+        });
+
+        const general = new Adw.PreferencesGroup({title: _('All Widgets')});
+        general.add(switchRow(settings, 'lock-position', _('Lock position'),
+            _('Stop widgets from moving when dragged.')));
+
+        page.add(this._batteriesGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _batteriesGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Batteries'),
+            description: _('Live battery rings from UPower for your laptop and connected wireless peripherals (headphones, mouse, keyboard, controllers).'),
+        });
+        group.add(switchRow(settings, 'batteries-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'batteries-layout', _('Layout'),
+            [_('Small (2×2 rings)'), _('Wide (with names)')]));
+        group.add(spinRow(settings, 'batteries-size', _('Size'), {lower: 140, upper: 400, step: 10}));
+        group.add(positionRow(settings, 'batteries'));
+        return group;
     }
 
     _clocksPage(settings) {
