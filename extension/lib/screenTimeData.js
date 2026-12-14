@@ -18,8 +18,9 @@ function dayKey(d) {
     return `${y}-${m}-${day}`;
 }
 
+// UserState enum in GNOME Shell's TimeLimitsManager: 0 = INACTIVE, 1 = ACTIVE.
 function isActiveState(state) {
-    return state === 2 || state === 'active' || state === 'ACTIVE';
+    return state === 1 || state === 'active' || state === 'ACTIVE';
 }
 
 // Adds [startSec, endSec] (Unix seconds) split across local midnight boundaries
