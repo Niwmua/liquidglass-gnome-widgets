@@ -47,6 +47,8 @@ them on in the settings' Clocks page.
   and Large layouts.
 - **System Monitor** (`sysmon`): Apple-style glowing rings and mini sparklines for CPU, RAM, temperature and network
   throughput read directly from `/proc` and `/sys`, in Small (2×2 rings) and Wide (4 rings + sparklines) layouts.
+- **Quick Controls** (`controls`): Control Center-style frosted glass toggle tiles for Dark Mode, Focus (Do Not
+  Disturb), Night Light and Keep Awake (`org.gnome.SessionManager` inhibitor), in Grid (2×2) and Bar (4×1) layouts.
 
 Tested on GNOME Shell 50 and 51 (Fedora 44/45, Wayland).
 
@@ -118,6 +120,7 @@ extension/
   helpers/eds-tasks.js      reads and toggles VTODO tasks in Evolution Data Server (separate process)
   lib/photoLoader.js        async local folder image scanner and scaler for Photos
   lib/systemStats.js        /proc and /sys CPU, RAM, temperature and network sampler
+  lib/inhibit.js            org.gnome.SessionManager idle/suspend inhibitor for Keep Awake
   lib/worldTime.js          city codes/names for time zones (KDE's cities.js) and per-zone time
   lib/batteryData.js        UPower D-Bus battery monitor for laptop and wireless peripherals
   widgets/clockAnalog.js    the analog clocks (I, II, III)
@@ -133,6 +136,7 @@ extension/
   widgets/photos.js         the local folder photo frame with crossfade transitions
   widgets/notes.js          the pinned Quick Notes card (scratchpad or live-watched file)
   widgets/systemMonitor.js  the CPU, RAM, temperature and network rings + sparklines widget
+  widgets/quickControls.js  Control Center-style Dark Mode, Focus, Night Light and Keep Awake toggles
   icons/                    weather icon sets and music controls (from the KDE repo)
   schemas/                  GSettings schema
 fonts/                      SF Pro Rounded, SF Pro Display Regular/Light/Thin, Barlow Condensed Medium and the

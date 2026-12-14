@@ -450,8 +450,22 @@ export default class LiquidGlassWidgetsPrefs extends ExtensionPreferences {
 
         page.add(this._batteriesGroup(settings));
         page.add(this._sysmonGroup(settings));
+        page.add(this._controlsGroup(settings));
         page.add(general);
         return page;
+    }
+
+    _controlsGroup(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Quick Controls'),
+            description: _('Control Center-style one-click glass toggles for Dark Mode, Focus (Do Not Disturb), Night Light and Keep Awake.'),
+        });
+        group.add(switchRow(settings, 'controls-enabled', _('Show on desktop')));
+        group.add(comboRow(settings, 'controls-layout', _('Layout'),
+            [_('Grid (2×2)'), _('Bar (4×1)')]));
+        group.add(spinRow(settings, 'controls-size', _('Size'), {lower: 140, upper: 360, step: 10}));
+        group.add(positionRow(settings, 'controls'));
+        return group;
     }
 
     _sysmonGroup(settings) {

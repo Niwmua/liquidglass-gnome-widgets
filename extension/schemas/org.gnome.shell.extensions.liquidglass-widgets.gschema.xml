@@ -462,6 +462,24 @@
       <summary>Seconds between telemetry samples</summary>
     </key>
 
+    <!-- Quick Controls (off by default) -->
+    <key name="controls-enabled" type="b">
+      <default>false</default>
+    </key>
+    <key name="controls-x" type="i">
+      <default>-1</default>
+    </key>
+    <key name="controls-y" type="i">
+      <default>-1</default>
+    </key>
+    <key name="controls-size" type="i">
+      <default>190</default>
+    </key>
+    <key name="controls-layout" type="i">
+      <default>0</default>
+      <summary>0 = Grid (2x2 tiles), 1 = Bar (4 tiles in a row)</summary>
+    </key>
+
     <key name="lock-position" type="b">
       <default>false</default>
     </key>
